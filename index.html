@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1, user-scalable=no">
+<title>Dailyloan24 - Full Simulation</title>
+<link rel="shortcut icon" href="images/logo/favicon.ico" type="image/x-icon">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
+
+<style>
+body { font-family: Arial, sans-serif; background:#f3f3f3; margin:0; padding:0;}
+.appHeader { display:flex; justify-content: space-between; align-items:center; background:#dc2625; color:white; padding:10px; position:fixed; top:0; width:100%; z-index:999; border-radius:0 0 10px 10px; }
+.appHeader .pageTitle { font-weight:bold; font-size:18px; }
+.appHeader .left img { width:40px; height:40px; border-radius:50%; }
+.footer { border-radius: 5px 5px 0px 0px; border-top: 1px solid #454545; background: #fff; position:fixed; bottom:0; width:100%; z-index:999; }
+.footer i { font-size:30px; }
+.container { margin-top:120px; margin-bottom:70px; }
+.card-btn { border-radius:8px; padding:7px 10px; margin-bottom:5px; color:white; border:none; width:100%; }
+.text-small { font-size:12px; }
+.toast-success { background-color:#198754 !important; color:white !important; }
+.toast-error { background-color:#dc3545 !important; color:white !important; }
+.modal-body i { font-size:50px; margin-bottom:10px; }
+table { font-size:12px; }
+.section { display:none; }
+</style>
+</head>
+<body>
+
+<!-- Login/Registration Modal -->
+<div class="modal fade show" id="loginModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" style="display:block;">
+  <div class="modal-dialog modal-dialog-centered modal-md">
+    <div class="modal-content border-0 rounded-4 shadow-lg">
+      <div class="modal-body p-4 text-center">
+        <i class="bx bx-user-circle text-primary fs-1 mb-3"></i>
+        <h5>রেজিস্ট্রেশন / লগইন করুন</h5>
+        <form id="regForm" class="mb-2">
+          <input class="form-control mb-2" type="text" placeholder="নাম লিখুন" id="regName" required>
+          <input class="form-control mb-2" type="text" placeholder="মোবাইল নাম্বার" id="regMobile" required>
+          <button type="submit" class="btn btn-success w-100">রেজিস্ট্রেশন করুন</button>
+        </form>
+        <hr>
+        <form id="loginForm">
+          <input class="form-control mb-2" type="text" placeholder="নাম লিখুন" id="loginName" required>
+          <input class="form-control mb-2" type="text" placeholder="মোবাইল নাম্বার" id="loginMobile" required>
+          <button type="submit" class="btn btn-primary w-100">লগইন করুন</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- App Header -->
+<div class="appHeader d-none" id="appHeader">
+    <div class="left">
+        <a href="#" class="headerButton" onclick="actionSimulate('সাইডবার খোলা হয়েছে')">
+            <img src="images/xitdev.png" alt="avatar">
+        </a>
+    </div>
+    <div class="pageTitle">Dailyloan24 Simulation</div>
+    <div class="right">
+        <a href="#" onclick="logout()"><i class="bx bx-log-out" style="font-size:30px;color:white;"></i></a>
+    </div>
+</div>
+
+<!-- Balance Section -->
+<div class="text-center mt-5 d-none" id="balanceSection">
+    <span>ব্যালেন্স: </span><span id="bal">0.00 ৳</span>
+</div>
+
+<div class="container d-none" id="mainContainer">
+
+<!-- Feature Buttons -->
+<div class="row mt-3 text-center g-2">
+    <div class="col-3">
+        <button class="card-btn" style="background:#dd7e8a;" onclick="goToLoanPage()"><i class="bx bx-shield-plus"></i><br>লোন আবেদন</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#6ea787;" onclick="showSection('cashOut')"><i class="bx bx-shield-minus"></i><br>ক্যাশ আউট</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#3ba0a0;" onclick="showSection('deposit')"><i class="bx bx-wallet"></i><br>জমা দিন</button>
+    </div>
+    <div class="col-3">
+        <button class="card-btn" style="background:#e78a5c;" onclick="openProfile()"><i class="bx bx-user-circle"></i><br>প্রোফাইল</button>
+    </div>
+</div>
+
+<!-- Sections -->
+<div id="contentArea" class="mt-3">
+
+<div id="loanApplySection" class="section">
+    <h5>💰 লোন আবেদন (Simulation)</h5>
+    <p>লোন পরিমাণ নির্বাচন করুন এবং জমা দেখুন:</p>
+    <select class="form-select mb-2" id="loanSelect">
+        <option value="">লোন পরিমাণ নির্বাচন করুন</option>
+        <option value="20000">20,000 ৳</option>
+        <option value="50000">50,000 ৳</option>
+        <option value="100000">1,00,000 ৳</option>
+    </select>
+    <div id="loanResult" class="mt-2"></div>
+</div>
+
+<div id="cashOut" class="section">
+    <h5>💵 ক্যাশ আউট (Simulation)</h5>
+</div>
+
+<div id="deposit" class="section">
+    <h5>🏦 জমা (Simulation)</h5>
+</div>
+
+<div id="profilePage" class="section">
+    <h5>👤 প্রোফাইল</h5>
+    <p id="profileName"></p>
+    <p id="profileMobile"></p>
+    <p id="profileID"></p>
+    <p id="profileBalance"></p>
+    <button class="btn btn-primary mt-2" onclick="backToMain()">Back</button>
+</div>
+
+</div> <!-- End ContentArea -->
+
+<footer class="footer py-1 d-none" id="mainFooter">
+    <div class="row text-center">
+        <div class="col-4"><i class="bx bx-home"></i><br>হোম</div>
+        <div class="col-4"><i class="bx bx-money"></i><br>লোন</div>
+        <div class="col-4"><i class="bx bx-envelope"></i><br>ইনবক্স</div>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+<script>
+let users = []; // রেজিস্টার্ড ইউজার স্টোরেজ
+let currentUser=null;
+
+function actionSimulate(feature){
+    toastr.options={"closeButton":true,"progressBar":true};
+    toastr.success(feature+" ক্লিক হয়েছে (Simulation)");
+}
+
+// রেজিস্ট্রেশন
+document.getElementById('regForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const name=document.getElementById('regName').value.trim();
+    const mobile=document.getElementById('regMobile').value.trim();
+    if(!name || !mobile){ toastr.error('নাম এবং মোবাইল প্রয়োজন'); return; }
+    if(users.find(u=>u.name===name && u.mobile===mobile)){ toastr.error('ইউজার ইতিমধ্যেই আছে'); return; }
+
+    const id=Math.floor(Math.random()*9000000+1000000);
+    const balance=Math.floor(Math.random()*5000)+1000;
+    users.push({name,mobile,id,balance});
+    toastr.success('রেজিস্ট্রেশন সম্পন্ন হয়েছে');
+});
+
+// লগইন
+document.getElementById('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    const name=document.getElementById('loginName').value.trim();
+    const mobile=document.getElementById('loginMobile').value.trim();
+    const user=users.find(u=>u.name===name && u.mobile===mobile);
+    if(!user){ toastr.error('সঠিক নাম বা মোবাইল নেই, আগে রেজিস্ট্রেশন করুন'); return; }
+
+    currentUser=user;
+    document.getElementById('profileName').innerText='নাম: '+user.name;
+    document.getElementById('profileMobile').innerText='মোবাইল: '+user.mobile;
+    document.getElementById('profileID').innerText='আইডি: '+user.id;
+    document.getElementById('profileBalance').innerText='ব্যালেন্স: '+user.balance+' ৳';
+    document.getElementById('bal').innerText=user.balance+' ৳';
+
+    document.getElementById('loginModal').style.display='none';
+    document.getElementById('appHeader').classList.remove('d-none');
+    document.getElementById('mainContainer').classList.remove('d-none');
+    document.getElementById('balanceSection').classList.remove('d-none');
+    document.getElementById('mainFooter').classList.remove('d-none');
+
+    showSection('loanApplySection');
+    toastr.success('সফল লগইন হয়েছে, স্বাগতম '+user.name);
+});
+
+// Section toggle
+function showSection(id){
+    document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+    document.getElementById(id).style.display='block';
+    actionSimulate(id+" খোলা হয়েছে");
+}
+
+// Open profile page
+function openProfile(){
+    document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+    document.getElementById('profilePage').style.display='block';
+    actionSimulate('প্রোফাইল খোলা হয়েছে');
+}
+
+// Back to main
+function backToMain(){
+    document.getElementById('profilePage').style.display='none';
+    showSection('loanApplySection');
+}
+
+// Logout
+function logout(){
+    currentUser=null;
+    document.getElementById('appHeader').classList.add('d-none');
+    document.getElementById('mainContainer').classList.add('d-none');
+    document.getElementById('balanceSection').classList.add('d-none');
+    document.getElementById('mainFooter').classList.add('d-none');
+    document.getElementById('loginModal').style.display='block';
+}
+
+// লোন পেজে নতুন পেজ লোড
+function goToLoanPage(){
+    document.querySelectorAll('.section').forEach(sec=>sec.style.display='none');
+    toastr.success('লোন পেজ লোড হচ্ছে...');
+    setTimeout(()=>{
+        showSection('loanApplySection');
+        document.getElementById('loanResult').innerHTML='';
+    },2000);
+}
+
+// লোন নির্বাচন এবং জমা হিসাব
+document.getElementById('loanSelect').addEventListener('change', function(){
+    const val=parseInt(this.value);
+    let payBack=0;
+    if(val===20000) payBack=3000;
+    else if(val===50000) payBack=6000;
+    else if(val===100000) payBack=12000;
+    else payBack=0;
+
+    if(payBack>0){
+        document.getElementById('loanResult').innerHTML=
+        `<div class="alert alert-success">আপনি ${val.toLocaleString()} ৳ লোন নিলে জমা দিতে হবে: ${payBack.toLocaleString()} ৳</div>`;
+    } else {
+        document.getElementById('loanResult').innerHTML='';
+    }
+});
+</script>
+</body>
+</html>
